@@ -10,13 +10,13 @@ import json
 import shutil
 import subprocess
 import sys
-import time
 from pathlib import Path
 from typing import Any
 
 import httpx
 
 from lib.bot_data import bot_secret
+from lib.gemini import back_off, spent
 from lib.usage import gemini_tokens, track
 
 BAR = 7        # at or above: publish as is
@@ -74,10 +74,12 @@ def review(video: Path, script: dict[str, Any], lang: str) -> dict[str, Any] | N
             "generationConfig": {"responseMimeType": "application/json", "temperature": 0.2},
         }
         for i, model in enumerate(MODELS):
+            if spent(model):
+                continue
             r = httpx.post(MODEL.format(model), headers={"x-goog-api-key": key}, json=body, timeout=240)
             track("gemini", model, r.status_code, gemini_tokens(r.json()) if r.is_success else None)
             if r.status_code in (429, 500, 503) and i < len(MODELS) - 1:
-                time.sleep(15 * (i + 1))
+                back_off(r, model)
                 continue
             r.raise_for_status()
             out = json.loads(r.json()["candidates"][0]["content"]["parts"][0]["text"])

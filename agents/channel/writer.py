@@ -6,7 +6,6 @@ from __future__ import annotations
 import json
 import re
 import sys
-import time
 from pathlib import Path
 from typing import Any
 
@@ -14,7 +13,7 @@ import httpx
 
 from agents.channel.igkit import hookscore, humanize
 from lib.bot_data import bot_secret
-from lib.gemini import gemini_json
+from lib.gemini import back_off, gemini_json, spent
 from lib.usage import gemini_tokens, track
 from lib.memory import learned
 
@@ -68,11 +67,13 @@ Answer as plain lines, each starting with "FACT: "."""}]}],
         "tools": [{"google_search": {}}],
     }
     for i, model in enumerate(["gemini-2.5-flash", "gemini-2.5-flash", "gemini-2.5-flash-lite"]):
+        if spent(model):
+            continue
         try:
             r = httpx.post(MODEL.format(model), headers={"x-goog-api-key": key}, timeout=120, json=body)
             track("gemini", model, r.status_code, gemini_tokens(r.json()) if r.is_success else None)
             if r.status_code in (429, 500, 503) and i < 2:
-                time.sleep(15 * (i + 1))
+                back_off(r, model)
                 continue
             r.raise_for_status()
             cand = r.json()["candidates"][0]

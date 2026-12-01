@@ -24,6 +24,20 @@ def _daily(r: httpx.Response) -> bool:
     return r.status_code == 429 and "PerDay" in r.text
 
 
+def spent(model: str) -> bool:
+    return model in _spent
+
+
+def back_off(r: httpx.Response, model: str) -> None:
+    """After a 429/5xx: a spent daily quota is skipped for the rest of the run; anything else waits out the free tier's
+    one-minute window (15-45s waits hit the same window again — 10-16 extra 429s a day in the channel, 11.26)."""
+    if _daily(r):
+        _spent.add(model)
+        print(f"[gemini] {model}: daily quota is out", file=sys.stderr)
+    else:
+        time.sleep(60)
+
+
 def gemini_json(prompt: str, temperature: float = 0.6, models: list[str] = MODELS, timeout: int = 180) -> dict[str, Any]:
     key = bot_secret("gemini_key")
     for i, model in enumerate(models if key else []):
@@ -39,14 +53,9 @@ def gemini_json(prompt: str, temperature: float = 0.6, models: list[str] = MODEL
             track("gemini", model, 0)
             continue
         track("gemini", model, r.status_code, gemini_tokens(r.json()) if r.is_success else None)
-        if _daily(r):
-            _spent.add(model)
-            print(f"[gemini] {model}: daily quota is out", file=sys.stderr)
-            continue
         if r.status_code in (429, 500, 503):
-            # a per-minute limit or a short overload: wait it out before the next model
-            if i < len(models) - 1:
-                time.sleep(15 * (i + 1))
+            if i < len(models) - 1 or _daily(r):
+                back_off(r, model)
             continue
         r.raise_for_status()
         try:
