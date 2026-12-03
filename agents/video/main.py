@@ -49,6 +49,7 @@ CATEGORIES = {
     "הוקים ותסריט": "hooks, scripts, storytelling, retention",
     "צמיחה ושיווק": "social growth, posting strategy, SEO, marketing",
     "עסקים ולקוחות": "clients, sales, pricing, legal, presentations",
+    "חדשות ופוליטיקה": "news, current affairs, politics",
     "לימודים": "school, studying",
     "כושר": "fitness, nutrition",
     "אחר": "nothing above fits",
