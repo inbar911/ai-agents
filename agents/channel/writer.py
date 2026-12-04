@@ -117,11 +117,27 @@ in 20-30 seconds with NO technical words and have a surprising answer that a tee
 {f'Inbar asked for: {request}. Follow it.' if request else ''}
 Already made (never repeat or paraphrase): {json.dumps(done[-80:], ensure_ascii=False)}
 {TOPIC_SHAPE[lang]}
-Return JSON only: {{"topics": ["<topic in {LANG_NAME[lang]}>", ...]}} with exactly {n} topics.""" + learned("channel"))
-    topics = [t.strip() for t in out.get("topics", []) if isinstance(t, str) and t.strip()]
+Return JSON only: {{"topics": ["<topic in {LANG_NAME[lang]}>", ...]}} with exactly {n} topics.""" + _topic_prefs())
+    topics = [t for t in (_clean_topic(x) for x in out.get("topics", []) if isinstance(x, str)) if t and _topic_lang_ok(t, lang)]
     if not topics:
-        raise RuntimeError("no topics")
+        raise RuntimeError(f"no {LANG_NAME[lang]} topics")
     return topics[:n]
+
+
+def _clean_topic(t: str) -> str:
+    # 3.12: learned prefs made Gemini prefix topics with the Telegram post's "🇮🇱 🎬"
+    return re.sub(r"^[^\w֐-׿]+", "", t.strip()).strip()
+
+
+def _topic_lang_ok(t: str, lang: str) -> bool:
+    return bool(re.search(r"[֐-׿]", t)) == (lang == "he")
+
+
+def _topic_prefs() -> str:
+    """The 👍/👎 prefs are learned from Telegram posts; only their topic taste applies here, never their language or format
+    (2-3.12: "write exclusively in Hebrew" turned the English channel's topics Hebrew)."""
+    p = learned("channel")
+    return (p + "\nUse that only for WHICH topics to pick. Ignore anything in it about language, emojis or message format.") if p else ""
 
 
 HEBREW = """Spoken Israeli Hebrew, very short sentences, 4-12 words per line, 60-90 words total.
