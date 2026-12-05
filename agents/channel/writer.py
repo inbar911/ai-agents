@@ -198,6 +198,7 @@ def _hook_score(text: str) -> float:
 # ─── the retention rulebook (15.11). Sources: Inbar's marketing videos in the knowledge bot (story loop, hook with
 # pain + open loop, 2-second rule, hook/buildup/payoff watch-time graph) and a web sweep on short-form retention
 # (open loops closed quickly, a mid-video rehook, misconception hooks, sends per reach as the reach signal, no sign-off).
+# 5.12: the dopamine loop (stakes -> big question -> head fake -> re-hook) and the ~25 s attention hourglass.
 # The writer gets these word for word and the judge scores every script against the same list. ───
 RULEBOOK = """THE RETENTION RULEBOOK. Every rule is checked; a script that breaks one is rewritten.
 R1 HOOK (line 1, 0-2 s). 5-10 words, said and shown at once.
@@ -212,12 +213,15 @@ R1 HOOK (line 1, 0-2 s). 5-10 words, said and shown at once.
    Banned: an English hook that doesn't start with "Claude,", "did you know", "ever wondered", "in this video", a vague
    question with no stakes ("Claude, how does Wi-Fi work?").
 R2 CONTRAST (line 2, 2-5 s). Makes the gap bigger: flips what they believe or adds a scarier/weirder number. Not an answer.
-R3 STAKES. By line 3 the viewer knows why this matters to THEM right now (privacy, money, time, their stuff).
+R3 STAKES + BIG QUESTION. By line 3 the viewer knows why this matters to THEM right now (privacy, money, time, their
+   stuff) and holds ONE big question ("so can they actually see me?") that only the payoff answers.
 R4 CHAIN, NOT A LIST. The middle lines are one chain of cause and effect in the order it happens, each with a cause
    word (because / so / which means / that's how). Every line answers the last question a little and opens the next
    one (a rehook: "...but how does it know it's YOU?"). Close each small loop within 1-2 lines; never stack open questions.
-R5 MID REHOOK. Around the middle, one line resets attention with a new question or "but that's not the crazy part".
-R6 TWIST. Near the end (70-80%), one unexpected fact that flips the picture.
+R5 MID REHOOK. Around the middle (line 4-6, never after 15 s: short-form attention drains in about 25 s), one line
+   flips the hourglass with a new question or "but that's not the crazy part", tied back to the big question.
+R6 HEAD FAKE. Near the end (70-80%), the story first leans toward the answer the viewer expects, then one
+   unexpected fact flips the picture. A twist nobody was led to expect doesn't count.
 R7 PAYOFF LAST. The full answer to the hook comes in the second-to-last line, never in the first half. It repeats a
    key word of the hook so the replay loops straight back into it.
 R8 SHARE LINE. One fact in the video is so surprising they'd send it to a friend (sends are what reach new people).
